@@ -15,12 +15,12 @@
     --accent: #ffb35c;
     --on-accent: #2a1600;
     --gap: clamp(1rem, 4vw, 3.5rem);
-    --card: clamp(135px, 38vw, 200px);
+    --card: clamp(165px, 44vw, 280px);
   }
   * { box-sizing: border-box; margin: 0; }
   html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
   body { background: var(--bg); color: var(--text); font: 1rem/1.55 "Trebuchet MS", "Segoe UI", sans-serif; }
-  h1, h2, h3, .logo { font-family: Georgia, "Times New Roman", serif; line-height: 1.15; }
+  h1, h2, h3, .logo { line-height: 1.1; font-weight: 800; }
   button, input { font: inherit; color: inherit; }
   button { cursor: pointer; }
   a { color: inherit; }
@@ -51,18 +51,24 @@
 
   /* Banner */
   .hero {
-    display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: var(--gap);
-    padding: clamp(2rem, 6vw, 5rem) var(--gap);
+    position: relative; isolation: isolate; overflow: hidden;
+    display: flex; align-items: center; min-height: min(80vh, 760px);
+    padding: 3rem var(--gap) 6rem;
   }
-  .hero h1 { font-size: clamp(2.3rem, 6vw, 4.5rem); margin: .5rem 0 1rem; }
-  .hero p { max-width: 34rem; color: var(--muted); }
+  .hero::after {
+    content: ""; position: absolute; inset: 0; z-index: -1;
+    background: linear-gradient(0deg, var(--bg), transparent 35%),
+      linear-gradient(90deg, var(--bg) 15%, rgb(12 31 36 / .75) 45%, transparent 75%);
+  }
+  .hero h1 { font-size: clamp(2.6rem, 7vw, 5.5rem); margin: .5rem 0 1rem; max-width: 10ch; }
+  .hero p { max-width: 32rem; font-size: 1.1rem; }
   .hero .label { color: var(--accent); }
   .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
   .btn { padding: .7rem 1.4rem; border-radius: 2rem; border: 1px solid var(--line); background: var(--panel); }
   .btn:hover { border-color: var(--accent); }
   .btn.main { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: bold; }
-  .scene { width: 100%; border-radius: 14rem 14rem 1rem 1rem; overflow: hidden; }
-  .scene svg { display: block; width: 100%; height: auto; }
+  .scene { position: absolute; inset: 0; z-index: -2; }
+  .scene svg { display: block; width: 100%; height: 100%; }
 
   /* Film rows */
   .row { padding: 1rem 0 1.5rem; }
@@ -76,23 +82,25 @@
     scroll-snap-type: x proximity; scroll-padding: var(--gap); scrollbar-width: none;
   }
   .track::-webkit-scrollbar { display: none; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 1.25rem 1rem; padding: 1rem var(--gap); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 165px), 1fr)); gap: 1.25rem .75rem; padding: 1rem var(--gap); }
   .card { flex: 0 0 var(--card); scroll-snap-align: start; padding: 0; border: 0; background: none; text-align: left; }
   .art {
-    display: block; position: relative; aspect-ratio: 3 / 4; overflow: hidden;
-    border-radius: 6rem 6rem .6rem .6rem;
+    display: block; position: relative; aspect-ratio: 16 / 9; overflow: hidden;
+    border-radius: .5rem;
     background: linear-gradient(var(--a), var(--b));
     transition: transform .2s;
   }
   .art::before {
-    content: ""; position: absolute; width: 38%; aspect-ratio: 1; border-radius: 50%;
+    content: ""; position: absolute; width: 22%; aspect-ratio: 1; border-radius: 50%;
     left: var(--x); top: 20%; background: var(--c);
   }
   .art::after {
     content: ""; position: absolute; inset: 58% -10% 0; background: var(--bg); opacity: .65;
     clip-path: polygon(0 45%, 22% 8%, 42% 52%, 68% 0, 100% 48%, 100% 100%, 0 100%);
   }
-  .card:hover .art { transform: translateY(-6px); }
+  .card:hover .art { transform: scale(1.05); }
+  .progress { display: block; height: 4px; margin-top: .6rem; background: var(--line); border-radius: 2px; }
+  .progress i { display: block; height: 100%; background: var(--accent); border-radius: 2px; }
   .card strong { display: block; margin-top: .6rem; }
   .card small { color: var(--muted); }
   .empty { padding: 1rem var(--gap); color: var(--muted); }
@@ -127,8 +135,8 @@
     nav.open { display: flex; }
     nav a { padding: .65rem 0; }
     .search { order: 2; width: 100%; margin: 0; }
-    .hero { grid-template-columns: 1fr; }
-    .scene { order: -1; max-width: 420px; margin: auto; }
+    .hero { align-items: flex-end; min-height: 75vh; padding-bottom: 2.5rem; }
+    .hero::after { background: linear-gradient(0deg, var(--bg) 30%, rgb(12 31 36 / .7) 60%, transparent); }
     .arrows { display: none; }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -163,7 +171,7 @@
       </div>
     </div>
     <div class="scene">
-      <svg viewBox="0 0 600 460" role="img" aria-label="A lighthouse shining over the sea at dusk">
+      <svg viewBox="0 0 600 460" preserveAspectRatio="xMaxYMid slice" role="img" aria-label="A lighthouse shining over the sea at dusk">
         <rect width="600" height="460" fill="#1f5a68"/>
         <circle cx="150" cy="170" r="55" fill="#f7d9a8"/>
         <path d="M400 150 0 70v150z" fill="#ffb35c" opacity=".35"/>
@@ -260,20 +268,29 @@
     const hue = (id * 67 + 170) % 360;
     return `--a:hsl(${hue} 45% 46%);--b:hsl(${(hue + 45) % 360} 50% 26%);--c:hsl(${(hue + 170) % 360} 75% 76%);--x:${10 + id * 17 % 45}%`;
   };
-  const card = f => `<button class="card" data-open="${f.id}">
+  // Example values: film number and how much of it was watched, in percent.
+  const watching = { 7: 65, 1: 30, 15: 80, 12: 45, 9: 15, 18: 55 };
+  const card = (f, showProgress) => `<button class="card" data-open="${f.id}">
     <span class="art" style="${colors(f.id)}"></span>
+    ${showProgress === true ? `<span class="progress" role="img" aria-label="${watching[f.id]}% watched"><i style="width:${watching[f.id]}%"></i></span>` : ""}
     <strong>${f.title}</strong><small>${f.genre} · ${f.year}</small></button>`;
 
-  $("#browse").innerHTML = [...new Set(films.map(f => f.genre))].map(genre => `
+  const row = (name, cards) => `
     <section class="row">
-      <div class="row-head"><h2>${genre}</h2>
+      <div class="row-head"><h2>${name}</h2>
         <div class="arrows">
-          <button data-move="-1" aria-label="Scroll ${genre} back">‹</button>
-          <button data-move="1" aria-label="Scroll ${genre} forward">›</button>
+          <button data-move="-1" aria-label="Scroll ${name} back">‹</button>
+          <button data-move="1" aria-label="Scroll ${name} forward">›</button>
         </div>
       </div>
-      <div class="track">${films.filter(f => f.genre === genre).map(card).join("")}</div>
-    </section>`).join("");
+      <div class="track">${cards.join("")}</div>
+    </section>`;
+  $("#browse").innerHTML = [
+    row("Continue watching", Object.keys(watching).map(id => card(films[id], true))),
+    row("New this year", films.filter(f => f.year === 2026).map(card)),
+    ...[...new Set(films.map(f => f.genre))].map(genre =>
+      row(genre, films.filter(f => f.genre === genre).map(card)))
+  ].join("");
 
   function showList() {
     $("#mylist .grid").innerHTML = list.map(id => card(films[id])).join("");
