@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10251f">
+  <title>Sign in | Northstar</title>
+  <style>
+    :root { color-scheme: dark; --ink: #f6f4ee; --muted: #a8b5ad; --green: #c8f169; --line: #344a41; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: #10251f; color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
+    .page { min-height: 100vh; display: grid; grid-template-columns: minmax(300px, 1fr) minmax(360px, 520px); }
+    .story { padding: clamp(28px, 6vw, 88px); display: flex; flex-direction: column; justify-content: space-between; background: radial-gradient(ellipse at 75% 70%, #315b47 0, transparent 42%), linear-gradient(145deg, #10251f, #1b392e); }
+    .brand { display: flex; align-items: center; gap: 11px; font-size: 1.05rem; font-weight: 750; letter-spacing: .02em; }
+    .mark { width: 34px; height: 34px; border: 2px solid var(--green); border-radius: 50% 50% 50% 8px; transform: rotate(-45deg); position: relative; }
+    .mark::after { content: ''; position: absolute; width: 8px; height: 8px; background: var(--green); border-radius: 50%; top: 11px; left: 11px; }
+    .story-copy { max-width: 560px; margin: 70px 0; }
+    .eyebrow { color: var(--green); font-size: .77rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+    h1 { max-width: 560px; margin: 14px 0 18px; font-size: clamp(2.8rem, 6vw, 5.6rem); line-height: .98; letter-spacing: -.065em; }
+    .story-copy p { max-width: 400px; color: #c2cec6; font-size: 1.05rem; }
+    .story-foot { color: #9eaea4; font-size: .83rem; }
+    .panel { background: #f6f4ee; color: #18231e; display: grid; place-items: center; padding: 34px; }
+    .form-wrap { width: min(100%, 370px); }
+    .form-wrap h2 { margin: 0 0 7px; font-size: 2rem; letter-spacing: -.04em; }
+    .intro { color: #68746d; margin: 0 0 28px; }
+    label { display: block; margin: 17px 0 7px; font-size: .88rem; font-weight: 650; }
+    input { width: 100%; height: 50px; border: 1px solid #cbd2cd; border-radius: 9px; padding: 0 14px; background: #fff; color: #18231e; font: inherit; outline: none; }
+    input:focus { border-color: #486f56; box-shadow: 0 0 0 3px #486f5626; }
+    .password-row { display: flex; justify-content: space-between; align-items: center; }
+    .password-row label { margin-bottom: 7px; }
+    a { color: #315c42; text-decoration: none; font-size: .85rem; font-weight: 650; }
+    a:hover { text-decoration: underline; }
+    .submit { width: 100%; min-height: 50px; margin-top: 24px; border: 0; border-radius: 9px; background: #183b2d; color: white; font: inherit; font-weight: 700; cursor: pointer; }
+    .submit:hover { background: #24513d; }
+    .divider { display: flex; align-items: center; gap: 12px; margin: 23px 0; color: #7b867f; font-size: .8rem; }
+    .divider::before, .divider::after { content: ''; height: 1px; background: #dce0dc; flex: 1; }
+    .social { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .social button { min-height: 45px; border: 1px solid #cbd2cd; border-radius: 8px; background: transparent; color: #27332c; font: inherit; font-size: .88rem; font-weight: 650; cursor: pointer; }
+    .social button:hover { background: #e9ede8; }
+    .signup { margin: 25px 0 0; text-align: center; color: #68746d; font-size: .9rem; }
+    .notice { min-height: 22px; margin: 12px 0 0; color: #315c42; font-size: .86rem; }
+    @media (max-width: 760px) {
+      .page { grid-template-columns: 1fr; }
+      .story { min-height: 280px; padding: 25px 24px; }
+      .story-copy { margin: 48px 0 22px; }
+      h1 { font-size: clamp(2.6rem, 12vw, 4.2rem); }
+      .story-foot { display: none; }
+      .panel { padding: 38px 24px 48px; }
+    }
+    @media (max-width: 390px) { .social { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="story" aria-label="Welcome">
+      <div class="brand"><span class="mark" aria-hidden="true"></span> Northstar</div>
+      <div class="story-copy">
+        <span class="eyebrow">A little space to focus</span>
+        <h1>Good to have you back.</h1>
+        <p>Sign in to pick up where you left off and keep your plans moving.</p>
+      </div>
+      <div class="story-foot">A demo sign-in page · Your details stay in this browser</div>
+    </section>
+    <section class="panel" aria-labelledby="form-title">
+      <div class="form-wrap">
+        <h2 id="form-title">Sign in</h2>
+        <p class="intro">Use your email and password to continue.</p>
+        <form id="login-form">
+          <label for="email">Email address</label>
+          <input id="email" name="email" type="email" autocomplete="username" placeholder="you@example.com" required>
+          <div class="password-row"><label for="password">Password</label><a href="#" id="forgot-link">Forgot password?</a></div>
+          <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required minlength="6">
+          <button class="submit" type="submit">Sign in</button>
+          <p class="notice" id="notice" role="status" aria-live="polite"></p>
+        </form>
+        <div class="divider">or continue with</div>
+        <div class="social"><button type="button">Google</button><button type="button">Apple</button></div>
+        <p class="signup">New here? <a href="#create-account" id="signup-link">Create an account</a></p>
+      </div>
+    </section>
+  </main>
+  <script>
+    const notice = document.querySelector('#notice');
+    document.querySelector('#login-form').addEventListener('submit', (event) => {
+      event.preventDefault();
+      notice.textContent = 'This demo form is ready to connect to a sign-in service.';
+    });
+    document.querySelector('#forgot-link').addEventListener('click', (event) => {
+      event.preventDefault();
+      notice.textContent = 'Password reset is not connected in this demo.';
+    });
+    document.querySelector('#signup-link').addEventListener('click', (event) => {
+      event.preventDefault();
+      notice.textContent = 'Account creation is not connected in this demo.';
+    });
+  </script>
+</body>
+</html>
