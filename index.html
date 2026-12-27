@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumora – Stories for every evening</title>
+<meta name="description" content="Lumora is a demo streaming site with original, made-up films and series.">
+<style>
+  :root {
+    --bg: #0c1f24;
+    --panel: #14303a;
+    --line: #28505b;
+    --text: #f3efe4;
+    --muted: #a9c0c2;
+    --accent: #ffb35c;
+    --on-accent: #2a1600;
+    --gap: clamp(1rem, 4vw, 3.5rem);
+    --card: clamp(135px, 38vw, 200px);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+  body { background: var(--bg); color: var(--text); font: 1rem/1.55 "Trebuchet MS", "Segoe UI", sans-serif; }
+  h1, h2, h3, .logo { font-family: Georgia, "Times New Roman", serif; line-height: 1.15; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  a { color: inherit; }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+  /* Header */
+  header {
+    position: sticky; top: 0; z-index: 10;
+    display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.5rem;
+    padding: .8rem var(--gap);
+    background: var(--bg); border-bottom: 1px solid var(--line);
+  }
+  .logo { display: flex; align-items: center; gap: .5rem; font-size: 1.5rem; text-decoration: none; }
+  .logo::before {
+    content: ""; width: 1.1rem; height: 1.5rem;
+    background: var(--accent); border-radius: 1rem 1rem .2rem .2rem;
+  }
+  nav { display: flex; gap: 1.25rem; }
+  nav a { color: var(--muted); text-decoration: none; padding: .4rem 0; }
+  nav a:hover { color: var(--text); }
+  .search {
+    margin-left: auto; width: min(240px, 100%); padding: .5rem 1rem;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 2rem;
+  }
+  .search::placeholder { color: var(--muted); }
+  .menu { display: none; background: none; border: 1px solid var(--line); border-radius: .5rem; padding: .4rem .8rem; }
+
+  /* Banner */
+  .hero {
+    display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: var(--gap);
+    padding: clamp(2rem, 6vw, 5rem) var(--gap);
+  }
+  .hero h1 { font-size: clamp(2.3rem, 6vw, 4.5rem); margin: .5rem 0 1rem; }
+  .hero p { max-width: 34rem; color: var(--muted); }
+  .hero .label { color: var(--accent); }
+  .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
+  .btn { padding: .7rem 1.4rem; border-radius: 2rem; border: 1px solid var(--line); background: var(--panel); }
+  .btn:hover { border-color: var(--accent); }
+  .btn.main { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: bold; }
+  .scene { width: 100%; border-radius: 14rem 14rem 1rem 1rem; overflow: hidden; }
+  .scene svg { display: block; width: 100%; height: auto; }
+
+  /* Film rows */
+  .row { padding: 1rem 0 1.5rem; }
+  .row-head { display: flex; align-items: center; justify-content: space-between; padding: 0 var(--gap); }
+  .row h2 { font-size: clamp(1.2rem, 3vw, 1.6rem); }
+  .arrows { display: flex; gap: .5rem; }
+  .arrows button { width: 2.5rem; height: 2.5rem; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); }
+  .arrows button:hover { border-color: var(--accent); }
+  .track {
+    display: flex; gap: 1rem; overflow-x: auto; padding: 1rem var(--gap);
+    scroll-snap-type: x proximity; scroll-padding: var(--gap); scrollbar-width: none;
+  }
+  .track::-webkit-scrollbar { display: none; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 1.25rem 1rem; padding: 1rem var(--gap); }
+  .card { flex: 0 0 var(--card); scroll-snap-align: start; padding: 0; border: 0; background: none; text-align: left; }
+  .art {
+    display: block; position: relative; aspect-ratio: 3 / 4; overflow: hidden;
+    border-radius: 6rem 6rem .6rem .6rem;
+    background: linear-gradient(var(--a), var(--b));
+    transition: transform .2s;
+  }
+  .art::before {
+    content: ""; position: absolute; width: 38%; aspect-ratio: 1; border-radius: 50%;
+    left: var(--x); top: 20%; background: var(--c);
+  }
+  .art::after {
+    content: ""; position: absolute; inset: 58% -10% 0; background: var(--bg); opacity: .65;
+    clip-path: polygon(0 45%, 22% 8%, 42% 52%, 68% 0, 100% 48%, 100% 100%, 0 100%);
+  }
+  .card:hover .art { transform: translateY(-6px); }
+  .card strong { display: block; margin-top: .6rem; }
+  .card small { color: var(--muted); }
+  .empty { padding: 1rem var(--gap); color: var(--muted); }
+
+  /* Plans and questions */
+  .section { padding: clamp(2rem, 5vw, 4rem) var(--gap); border-top: 1px solid var(--line); }
+  .section > h2 { font-size: clamp(1.6rem, 4vw, 2.3rem); margin-bottom: 1.5rem; }
+  .plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
+  .plan { padding: 1.5rem; background: var(--panel); border-radius: 1rem; }
+  .plan b { display: block; font-size: 1.8rem; color: var(--accent); margin: .4rem 0; }
+  .plan p { color: var(--muted); }
+  details { border-bottom: 1px solid var(--line); padding: 1rem 0; max-width: 48rem; }
+  summary { cursor: pointer; font-weight: bold; }
+  details p { margin-top: .6rem; color: var(--muted); }
+  footer { padding: 2rem var(--gap); border-top: 1px solid var(--line); color: var(--muted); }
+
+  /* Film details */
+  dialog {
+    width: min(92vw, 560px); max-height: 90vh; margin: auto; padding: 0; overflow: auto;
+    color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 1rem;
+  }
+  dialog::backdrop { background: rgb(4 12 15 / .8); }
+  dialog .art { aspect-ratio: 16 / 8; border-radius: 0; }
+  dialog .art::before { width: 20%; }
+  .info { padding: 1.5rem; }
+  .info p { margin-top: .7rem; }
+  .meta { color: var(--muted); }
+
+  @media (max-width: 760px) {
+    .menu { display: block; margin-left: auto; }
+    nav { display: none; order: 3; width: 100%; flex-direction: column; gap: 0; }
+    nav.open { display: flex; }
+    nav a { padding: .65rem 0; }
+    .search { order: 2; width: 100%; margin: 0; }
+    .hero { grid-template-columns: 1fr; }
+    .scene { order: -1; max-width: 420px; margin: auto; }
+    .arrows { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .art { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="logo" href="#top">Lumora</a>
+  <button class="menu" aria-expanded="false" aria-controls="nav">Menu</button>
+  <nav id="nav" aria-label="Main">
+    <a href="#browse">Browse</a>
+    <a href="#mylist">My list</a>
+    <a href="#plans">Plans</a>
+    <a href="#questions">Questions</a>
+  </nav>
+  <input class="search" type="search" placeholder="Search titles or genres" aria-label="Search titles or genres">
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div>
+      <span class="label">New series</span>
+      <h1>The Salt Lantern</h1>
+      <p>A lighthouse keeper finds that her lamp shows ships that sank a hundred years ago. Tonight, one of them answers.</p>
+      <div class="actions">
+        <button class="btn main" data-open="0">See details</button>
+        <button class="btn" data-list="0">Add to my list</button>
+      </div>
+    </div>
+    <div class="scene">
+      <svg viewBox="0 0 600 460" role="img" aria-label="A lighthouse shining over the sea at dusk">
+        <rect width="600" height="460" fill="#1f5a68"/>
+        <circle cx="150" cy="170" r="55" fill="#f7d9a8"/>
+        <path d="M400 150 0 70v150z" fill="#ffb35c" opacity=".35"/>
+        <path d="M0 330q150-45 300 0t300 0v130H0z" fill="#17424e"/>
+        <path d="M300 390q50-80 120-80t180 90v60H300z" fill="#0c1f24"/>
+        <path d="M378 330l12-160h40l12 160z" fill="#f3efe4"/>
+        <path d="M383 270h54l3 30h-60z" fill="#d9694a"/>
+        <path d="M386 135h48v35h-48z" fill="#ffb35c"/>
+        <path d="M378 135l32-32 32 32z" fill="#d9694a"/>
+        <path d="M0 395q150-35 300 0t300 0v65H0z" fill="#102c35"/>
+      </svg>
+    </div>
+  </section>
+
+  <section id="results" hidden>
+    <div class="row-head"><h2 aria-live="polite"></h2></div>
+    <div class="grid"></div>
+  </section>
+
+  <div id="browse"></div>
+
+  <section class="row" id="mylist">
+    <div class="row-head"><h2>My list</h2></div>
+    <div class="grid"></div>
+    <p class="empty">Your list is empty. Open a title and add it here.</p>
+  </section>
+
+  <section class="section" id="plans">
+    <h2>Choose a plan</h2>
+    <div class="plans">
+      <div class="plan"><h3>Candle</h3><b>$5 / month</b><p>One screen, HD picture, short ads.</p></div>
+      <div class="plan"><h3>Lamp</h3><b>$9 / month</b><p>Two screens, Full HD picture, no ads.</p></div>
+      <div class="plan"><h3>Beacon</h3><b>$14 / month</b><p>Four screens, 4K picture, downloads.</p></div>
+    </div>
+  </section>
+
+  <section class="section" id="questions">
+    <h2>Questions</h2>
+    <details><summary>What is Lumora?</summary><p>A demo of a streaming site. All titles and prices are made up.</p></details>
+    <details><summary>Where can I use it?</summary><p>The page fits phones, tablets and computers.</p></details>
+    <details><summary>Where is my list saved?</summary><p>Only in this browser, on this device.</p></details>
+  </section>
+</main>
+
+<footer>Lumora is a demo project. It has no real films and takes no payments.</footer>
+
+<dialog aria-labelledby="d-title">
+  <span class="art"></span>
+  <div class="info">
+    <h2 id="d-title"></h2>
+    <p class="meta"></p>
+    <p class="text"></p>
+    <div class="actions">
+      <button class="btn main" id="d-list"></button>
+      <button class="btn" id="d-close">Close</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  // To add a film, add a line: title, genre, year, length, description.
+  const films = [
+    ["The Salt Lantern", "Mystery", 2026, "8 episodes", "A lighthouse keeper sees ships that sank a hundred years ago."],
+    ["Eleven Quiet Doors", "Mystery", 2025, "1h 52m", "A locksmith is hired to open a house that nobody owns."],
+    ["The Orchard Ledger", "Mystery", 2024, "6 episodes", "An old account book names a crime that has not happened yet."],
+    ["Fog on Juniper Street", "Mystery", 2026, "1h 38m", "A postal worker follows letters sent to a missing address."],
+    ["The Ninth Bell", "Mystery", 2023, "1h 47m", "A village clock strikes once too often, and someone disappears."],
+    ["Copper Moon Station", "Sci-fi", 2026, "10 episodes", "The crew of a far mining base hears music under the ground."],
+    ["Slow Light", "Sci-fi", 2025, "2h 04m", "A pilot gets messages from a home she has not left yet."],
+    ["Gardeners of Orbit Six", "Sci-fi", 2024, "8 episodes", "Three botanists try to keep the last floating forest alive."],
+    ["The Paper Satellite", "Sci-fi", 2023, "1h 41m", "Two students build a satellite, and it finds something."],
+    ["Tidefall", "Sci-fi", 2026, "1h 59m", "The sea leaves for one day. A diver walks out to look."],
+    ["Soup for Strangers", "Comedy", 2025, "12 episodes", "A tiny kitchen serves one dish and far too much advice."],
+    ["My Landlord Is a Goose", "Comedy", 2026, "1h 29m", "A strange will gives a whole building to a very strict bird."],
+    ["The Worst Choir in Town", "Comedy", 2024, "1h 36m", "Nine people who cannot sing enter a contest by mistake."],
+    ["Two Left Skis", "Comedy", 2023, "1h 33m", "Two rivals must share one cabin and one good pair of boots."],
+    ["Plan B, C and D", "Comedy", 2025, "8 episodes", "A wedding planner has a backup for everything but love."],
+    ["Rivers Without Maps", "Documentary", 2026, "4 episodes", "Paddlers travel along streams that few people have seen."],
+    ["The Bread Hours", "Documentary", 2024, "1h 18m", "One night with the bakers who feed a sleeping city."],
+    ["Hands of Clay", "Documentary", 2025, "1h 25m", "Potters talk about patience, fire and broken bowls."],
+    ["Night Shift Birds", "Documentary", 2023, "52m", "Owls, nightjars and the people who stay awake for them."],
+    ["A Mile of Bees", "Documentary", 2026, "1h 10m", "Neighbors turn an old railway line into a wild garden."]
+  ].map(([title, genre, year, length, text], id) => ({ id, title, genre, year, length, text }));
+
+  const $ = s => document.querySelector(s);
+  const dialog = $("dialog"), search = $(".search"), nav = $("nav"), menu = $(".menu");
+  let current = 0, list = [];
+  try {
+    const saved = JSON.parse(localStorage.getItem("lumora-list"));
+    if (Array.isArray(saved)) list = saved.filter(id => films[id]);
+  } catch { /* Start with an empty list when storage is not available. */ }
+
+  const colors = id => {
+    const hue = (id * 67 + 170) % 360;
+    return `--a:hsl(${hue} 45% 46%);--b:hsl(${(hue + 45) % 360} 50% 26%);--c:hsl(${(hue + 170) % 360} 75% 76%);--x:${10 + id * 17 % 45}%`;
+  };
+  const card = f => `<button class="card" data-open="${f.id}">
+    <span class="art" style="${colors(f.id)}"></span>
+    <strong>${f.title}</strong><small>${f.genre} · ${f.year}</small></button>`;
+
+  $("#browse").innerHTML = [...new Set(films.map(f => f.genre))].map(genre => `
+    <section class="row">
+      <div class="row-head"><h2>${genre}</h2>
+        <div class="arrows">
+          <button data-move="-1" aria-label="Scroll ${genre} back">‹</button>
+          <button data-move="1" aria-label="Scroll ${genre} forward">›</button>
+        </div>
+      </div>
+      <div class="track">${films.filter(f => f.genre === genre).map(card).join("")}</div>
+    </section>`).join("");
+
+  function showList() {
+    $("#mylist .grid").innerHTML = list.map(id => card(films[id])).join("");
+    $("#mylist .empty").hidden = list.length > 0;
+    const label = id => list.includes(id) ? "Remove from my list" : "Add to my list";
+    $("[data-list]").textContent = label(0);
+    $("#d-list").textContent = label(current);
+  }
+
+  function toggle(id) {
+    list = list.includes(id) ? list.filter(x => x !== id) : [...list, id];
+    try { localStorage.setItem("lumora-list", JSON.stringify(list)); } catch { /* Not saved. */ }
+    showList();
+  }
+
+  function openFilm(id) {
+    const f = films[current = id];
+    dialog.querySelector(".art").style.cssText = colors(id);
+    $("#d-title").textContent = f.title;
+    dialog.querySelector(".meta").textContent = `${f.genre} · ${f.year} · ${f.length}`;
+    dialog.querySelector(".text").textContent = f.text;
+    showList();
+    dialog.showModal();
+  }
+
+  function setMenu(open) {
+    nav.classList.toggle("open", open);
+    menu.setAttribute("aria-expanded", open);
+  }
+
+  function clearSearch() {
+    search.value = "";
+    search.dispatchEvent(new Event("input"));
+  }
+
+  document.addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.open) openFilm(+b.dataset.open);
+    if (b.dataset.list) toggle(+b.dataset.list);
+    if (b.dataset.move) {
+      const track = b.closest(".row").querySelector(".track");
+      track.scrollBy({ left: b.dataset.move * track.clientWidth * .8, behavior: "smooth" });
+    }
+  });
+  $("#d-list").onclick = () => toggle(current);
+  $("#d-close").onclick = () => dialog.close();
+  dialog.onclick = e => { if (e.target === dialog) dialog.close(); };
+  menu.onclick = () => setMenu(!nav.classList.contains("open"));
+  nav.onclick = e => { if (e.target.closest("a")) { setMenu(false); clearSearch(); } };
+  $(".logo").onclick = clearSearch;
+
+  search.oninput = () => {
+    const q = search.value.trim().toLowerCase();
+    const found = films.filter(f => `${f.title} ${f.genre}`.toLowerCase().includes(q));
+    $("#results").hidden = !q;
+    $(".hero").hidden = $("#browse").hidden = !!q;
+    $("#results h2").textContent = found.length ? `Results: ${found.length}` : "Nothing found. Try another word.";
+    $("#results .grid").innerHTML = found.map(card).join("");
+  };
+
+  showList();
+</script>
+</body>
+</html>
