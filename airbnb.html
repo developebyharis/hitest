@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wrenfold – Small homes with a story</title>
+<meta name="description" content="Wrenfold is a demo site for holiday homes. All homes and prices are made up.">
+<style>
+  :root {
+    --bg: #f3f6fc;
+    --card: #ffffff;
+    --ink: #1c2747;
+    --muted: #55607f;
+    --line: #cfd8ea;
+    --blue: #2f4fd0;
+    --sun: #ffd23f;
+    --gap: clamp(1rem, 5vw, 5rem);
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+  body { background: var(--bg); color: var(--ink); font: 1rem/1.55 Verdana, "DejaVu Sans", sans-serif; }
+  h1, h2, h3, .logo { font-family: Rockwell, "Roboto Slab", Georgia, serif; line-height: 1.15; }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  a { color: inherit; }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+
+  header {
+    position: sticky; top: 0; z-index: 5;
+    display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1.5rem;
+    padding: .9rem var(--gap); background: var(--ink); color: #fff;
+  }
+  header :focus-visible { outline-color: var(--sun); }
+  .logo { font-size: 1.4rem; font-weight: bold; text-decoration: none; margin-right: auto; }
+  .logo span { color: var(--sun); }
+  nav { display: flex; flex-wrap: wrap; gap: .2rem 1.25rem; }
+  nav a { padding: .3rem 0; font-size: .9rem; text-decoration: none; }
+  nav a:hover { text-decoration: underline; }
+
+  .hero { background: var(--sun); overflow: hidden; }
+  .hero-text { padding: clamp(2rem, 6vw, 4.5rem) var(--gap) 1.5rem; }
+  .hero h1 { font-size: clamp(2.2rem, 6.5vw, 4.8rem); max-width: 14ch; }
+  .hero p { margin-top: 1rem; max-width: 34rem; }
+  .hero svg { display: block; width: 100%; height: clamp(130px, 22vw, 280px); }
+
+  /* Search */
+  .search {
+    display: grid; grid-template-columns: 1.3fr 1fr 1fr .8fr auto; gap: 1rem; align-items: end;
+    padding: 1.5rem var(--gap); background: var(--ink); color: #fff;
+  }
+  .search label { display: grid; gap: .3rem; font-size: .85rem; min-width: 0; }
+  .search input, .search select {
+    width: 100%; min-width: 0; height: 2.9rem; padding: 0 .7rem;
+    background: #fff; color: var(--ink); border: 0; border-radius: .3rem;
+  }
+  .search :focus-visible { outline-color: var(--sun); }
+  .btn { min-height: 2.9rem; padding: .5rem 1.3rem; border: 0; border-radius: .3rem; background: var(--blue); color: #fff; font-weight: bold; }
+  .btn:hover { filter: brightness(1.12); }
+  .search .btn { background: var(--sun); color: var(--ink); }
+  .btn.plain { background: none; color: var(--ink); border: 2px solid var(--line); }
+  .error { grid-column: 1 / -1; color: var(--sun); }
+
+  /* Homes */
+  section.block { padding: clamp(2rem, 5vw, 4rem) var(--gap); }
+  .block > h2 { font-size: clamp(1.6rem, 4vw, 2.4rem); }
+  .filters { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1.2rem 0 .8rem; }
+  .filters button { padding: .5rem 1rem; background: var(--card); border: 2px solid var(--line); border-radius: .3rem; }
+  .filters button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .count { color: var(--muted); margin-bottom: 1rem; }
+  .homes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 430px), 1fr)); gap: 1.25rem; }
+  .home { display: grid; grid-template-columns: 42% 1fr; background: var(--card); border: 1px solid var(--line); border-radius: .5rem; overflow: hidden; }
+  .home > svg { width: 100%; height: 100%; min-height: 200px; display: block; }
+  .home-text { display: flex; flex-direction: column; gap: .35rem; padding: 1.1rem; min-width: 0; }
+  .home-text p { font-size: .88rem; color: var(--muted); }
+  .home-text .price { color: var(--ink); margin-top: auto; }
+  .links { display: flex; flex-wrap: wrap; gap: .3rem 1rem; }
+  .links button { padding: .35rem 0; border: 0; background: none; color: var(--blue); text-decoration: underline; font-size: .9rem; }
+
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 2rem; margin-top: 1.5rem; }
+  .steps p { margin-top: .5rem; color: var(--muted); }
+  #how { background: var(--card); }
+  #host { background: var(--blue); color: #fff; }
+  #host p { max-width: 38rem; margin: .8rem 0 1.2rem; }
+  #host label { display: block; max-width: 24rem; }
+  #host input { width: 100%; accent-color: var(--sun); }
+  #host output { display: block; margin-top: .6rem; font-size: 1.3rem; font-weight: bold; color: var(--sun); }
+  #host :focus-visible { outline-color: var(--sun); }
+  footer { padding: 2rem var(--gap); background: var(--ink); color: #fff; font-size: .9rem; }
+
+  dialog { width: min(92vw, 580px); max-height: 90vh; margin: auto; padding: 0; overflow: auto; color: var(--ink); background: var(--card); border: 0; border-radius: .5rem; }
+  dialog::backdrop { background: rgb(28 39 71 / .75); }
+  dialog svg { display: block; width: 100%; height: 230px; }
+  .info { display: grid; gap: .8rem; padding: 1.5rem; }
+  .info .links { gap: .7rem; }
+
+  @media (max-width: 900px) { .search { grid-template-columns: 1fr 1fr; } .search .btn { grid-column: 1 / -1; } }
+  @media (max-width: 480px) {
+    .search, .home { grid-template-columns: 1fr; }
+    .home > svg { height: 190px; min-height: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="logo" href="#top">Wren<span>fold</span></a>
+  <nav aria-label="Main">
+    <a href="#homes">Homes</a>
+    <a href="#how">How it works</a>
+    <a href="#host">Rent out a home</a>
+  </nav>
+</header>
+
+<main id="top">
+  <div class="hero">
+    <div class="hero-text">
+      <h1>Sleep somewhere worth telling</h1>
+      <p>Mills, boats, cabins and towers, looked after by people who know every squeaky stair.</p>
+    </div>
+    <svg viewBox="0 0 1200 240" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <circle cx="930" cy="120" r="75" fill="#fff3c2"/>
+      <path d="M0 170q200-100 420-20t400-30 380 30v90H0z" fill="#7fa8e8"/>
+      <path d="M0 205q300-60 620-10t580-15v60H0z" fill="#2f4fd0"/>
+      <path d="M250 205v-75l45-40 45 40v75z" fill="#fff"/><path d="M238 134l57-52 57 52z" fill="#1c2747"/>
+      <path d="M283 170h24v35h-24z" fill="#1c2747"/>
+      <path d="M590 200l10-120h50l10 120z" fill="#fff"/><path d="M592 82l33-40 33 40z" fill="#1c2747"/>
+      <path d="M615 105h20v28h-20z" fill="#1c2747"/>
+      <path d="M800 205v-55h110v55z" fill="#fff"/><path d="M785 152l25-38h90l25 38z" fill="#1c2747"/>
+      <path d="M825 168h22v18h-22zM865 168h22v18h-22z" fill="#1c2747"/>
+      <path d="M0 225q300-35 600-8t600-6v29H0z" fill="#1c2747"/>
+    </svg>
+  </div>
+
+  <form class="search">
+    <label>Where <select name="region"><option value="">Anywhere</option></select></label>
+    <label>Arrive <input type="date" name="from"></label>
+    <label>Leave <input type="date" name="to"></label>
+    <label>Guests <input type="number" name="guests" min="1" max="12" value="2" required></label>
+    <button class="btn">Find homes</button>
+    <p class="error" role="alert" hidden></p>
+  </form>
+
+  <section class="block" id="homes">
+    <h2>Homes to discover</h2>
+    <div class="filters" role="group" aria-label="Kind of home"></div>
+    <p class="count" aria-live="polite"></p>
+    <div class="homes"></div>
+  </section>
+
+  <section class="block" id="how">
+    <h2>How it works</h2>
+    <div class="steps">
+      <div><h3>Pick a place</h3><p>Tell us the region, the dates and how many people are coming.</p></div>
+      <div><h3>See the full price</h3><p>With your dates set, each home shows the total for the stay.</p></div>
+      <div><h3>Meet your host</h3><p>Hosts share the best walks, bakeries and rainy day plans.</p></div>
+    </div>
+  </section>
+
+  <section class="block" id="host">
+    <h2>Have a home that stands empty?</h2>
+    <p>Move the slider to see what it could bring in, at an example price of $90 a night.</p>
+    <label>Nights each month <input id="nights" type="range" min="1" max="30" value="8"></label>
+    <output for="nights"></output>
+  </section>
+</main>
+
+<footer>Wrenfold is a demo project. The homes are made up, and nothing can be booked or paid.</footer>
+
+<dialog aria-labelledby="d-title">
+  <div class="picture"></div>
+  <div class="info">
+    <h2 id="d-title"></h2>
+    <p class="facts"></p>
+    <p class="about"></p>
+    <strong class="cost"></strong>
+    <div class="links">
+      <button class="btn" id="d-save"></button>
+      <button class="btn plain" id="d-close">Close</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  // To add a home, add a line: name, kind, region, guests, price per night, description.
+  const homes = [
+    ["The Miller's Attic", "Tower", "Green Hills", 2, 84, "A round room at the top of an old mill, with a window on every side."],
+    ["Otter's Rest", "Boat", "Lake Country", 3, 97, "A slow wooden boat with a small stove and a deck for breakfast."],
+    ["Pinecone Cabin", "Cabin", "High Forest", 4, 110, "Four beds, one big table and a path that starts at the door."],
+    ["Harbor Master's House", "House", "North Coast", 6, 165, "A stone house where you can watch the fishing boats come home."],
+    ["The Signal Room", "Tower", "North Coast", 2, 120, "An old signal tower with 61 steps and a very wide sea view."],
+    ["Barley Yard", "House", "Green Hills", 8, 190, "A long farmhouse with an orchard, a swing and two friendly donkeys."],
+    ["Little Ember", "Cabin", "Lake Country", 2, 76, "A tiny cabin with a wood stove and a rowing boat to borrow."],
+    ["The Blue Barge", "Boat", "Green Hills", 4, 105, "A canal boat with painted cupboards and bicycles on the roof."],
+    ["Snowdrop Lodge", "Cabin", "High Forest", 7, 178, "A warm lodge with a drying room for wet boots and coats."],
+    ["Teacher's Cottage", "House", "Lake Country", 5, 132, "A former school with tall windows and a wall full of maps."]
+  ].map(([name, kind, region, guests, price, about], id) => ({ id, name, kind, region, guests, price, about }));
+
+  const $ = s => document.querySelector(s);
+  const form = $(".search"), dialog = $("dialog");
+  const kinds = ["All", ...new Set(homes.map(h => h.kind)), "Saved"];
+  let kind = "All", current = 0, saved = [];
+  let trip = { region: "", guests: 1, nights: 0 };
+  try {
+    const old = JSON.parse(localStorage.getItem("wrenfold-saved"));
+    if (Array.isArray(old)) saved = old.filter(id => homes[id]);
+  } catch { /* Start with no saved homes when storage is not available. */ }
+
+  const shapes = {
+    House: '<path d="M80 200v-75h140v75z" fill="#fff"/><path d="M65 128l35-45h100l35 45z" fill="#1c2747"/><path d="M100 145h25v25h-25zM175 145h25v25h-25zM138 155h24v45h-24z" fill="#ffd23f"/>',
+    Cabin: '<path d="M65 200l85-130 85 130z" fill="#1c2747"/><path d="M95 200l55-85 55 85z" fill="#fff"/><path d="M136 160h28v40h-28z" fill="#ffd23f"/>',
+    Tower: '<path d="M112 200l10-120h56l10 120z" fill="#fff"/><path d="M110 82l40-45 40 45z" fill="#1c2747"/><path d="M138 100h24v28h-24zM138 160h24v40h-24z" fill="#ffd23f"/>',
+    Boat: '<path d="M95 165v-45h115v45z" fill="#fff"/><path d="M85 122v-12h135v12z" fill="#1c2747"/><path d="M110 132h22v18h-22zM142 132h22v18h-22zM174 132h22v18h-22z" fill="#ffd23f"/><path d="M50 162h205l-25 42H75z" fill="#1c2747"/>'
+  };
+  const picture = h => {
+    const hue = 190 + h.id * 47 % 150;
+    return `<svg viewBox="0 0 300 240" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Drawing of a ${h.kind.toLowerCase()}">
+      <rect width="300" height="240" fill="hsl(${hue} 65% 80%)"/><circle cx="${45 + h.id * 53 % 210}" cy="50" r="22" fill="#fff"/>
+      <path d="M0 165q80-55 160-10t140-15v100H0z" fill="hsl(${hue} 45% 62%)"/>${shapes[h.kind]}
+      <path d="M0 198q75-10 150 0t150 0v42H0z" fill="hsl(${hue} 48% 38%)"/></svg>`;
+  };
+  const cost = h => trip.nights
+    ? `$${h.price * trip.nights} for ${trip.nights} ${trip.nights === 1 ? "night" : "nights"}`
+    : `$${h.price} a night`;
+  const saveText = id => saved.includes(id) ? "Remove from saved" : "Save";
+
+  function show() {
+    $(".filters").innerHTML = kinds.map(k =>
+      `<button type="button" data-kind="${k}" aria-pressed="${k === kind}">${k}${k === "Saved" ? ` (${saved.length})` : ""}</button>`).join("");
+    // The saved list shows every saved home, also when it does not fit the search.
+    const found = homes.filter(h => kind === "Saved" ? saved.includes(h.id) :
+      (kind === "All" || h.kind === kind) && (!trip.region || h.region === trip.region) && h.guests >= trip.guests);
+    $(".count").textContent = found.length ? `${found.length} ${found.length === 1 ? "home" : "homes"}`
+      : kind === "Saved" ? "You have not saved a home yet." : "No home fits. Try another region or fewer guests.";
+    $(".homes").innerHTML = found.map(h => `<article class="home">${picture(h)}
+      <div class="home-text"><h3>${h.name}</h3><p>${h.kind} in ${h.region}</p><p>Up to ${h.guests} guests</p>
+        <p class="price"><strong>${cost(h)}</strong></p>
+        <div class="links"><button data-open="${h.id}" aria-label="See ${h.name}">See home</button>
+        <button data-save="${h.id}" aria-label="${saveText(h.id)}: ${h.name}">${saveText(h.id)}</button></div>
+      </div></article>`).join("");
+    $("#d-save").textContent = saveText(current);
+  }
+
+  function toggleSave(id) {
+    saved = saved.includes(id) ? saved.filter(x => x !== id) : [...saved, id];
+    try { localStorage.setItem("wrenfold-saved", JSON.stringify(saved)); } catch { /* Not saved. */ }
+    show();
+  }
+
+  function openHome(id) {
+    const h = homes[current = id];
+    $(".picture").innerHTML = picture(h);
+    $("#d-title").textContent = h.name;
+    $(".facts").textContent = `${h.kind} in ${h.region}, up to ${h.guests} guests`;
+    $(".about").textContent = h.about;
+    $(".cost").textContent = cost(h);
+    $("#d-save").textContent = saveText(id);
+    dialog.showModal();
+  }
+
+  $(".filters").onclick = e => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    kind = b.dataset.kind;
+    show();
+    $(`[data-kind="${kind}"]`).focus();
+  };
+  $(".homes").onclick = e => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.open) return openHome(+b.dataset.open);
+    toggleSave(+b.dataset.save);
+    $(`[data-save="${b.dataset.save}"]`)?.focus();
+  };
+  $("#d-save").onclick = () => toggleSave(current);
+  $("#d-close").onclick = () => dialog.close();
+  dialog.onclick = e => { if (e.target === dialog) dialog.close(); };
+
+  form.onsubmit = e => {
+    e.preventDefault();
+    const { region, from, to, guests } = Object.fromEntries(new FormData(form));
+    const nights = from && to ? Math.round((new Date(to) - new Date(from)) / 864e5) : 0;
+    const problem = !from !== !to ? "Please choose both dates, or none."
+      : from && nights < 1 ? "The day you leave must be after the day you arrive." : "";
+    $(".error").textContent = problem;
+    $(".error").hidden = !problem;
+    if (problem) return;
+    trip = { region, guests: +guests, nights };
+    if (kind === "Saved") kind = "All";
+    show();
+    $("#homes").scrollIntoView();
+  };
+
+  for (const region of [...new Set(homes.map(h => h.region))].sort()) form.region.add(new Option(region));
+  const now = new Date();
+  form.from.min = form.to.min = [now.getFullYear(), now.getMonth() + 1, now.getDate()]
+    .map(n => String(n).padStart(2, "0")).join("-");
+
+  const nightsInput = $("#nights");
+  nightsInput.oninput = () => { $("#host output").textContent = `${nightsInput.value} nights: about $${nightsInput.value * 90} a month`; };
+  nightsInput.oninput();
+  show();
+</script>
+</body>
+</html>
