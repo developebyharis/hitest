@@ -1,11 +1,269 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>Document</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Netflix | Browse</title>
+<style>
+*{box-sizing:border-box}
+body{overflow-x:clip;margin:0;background:#141414;color:white;font:16px Arial,sans-serif;--edge:4.5vw}
+button,a{color:inherit;text-decoration:none;cursor:pointer}
+button{font:inherit;border:0;background:none;padding:0}
+header,nav,.actions,.brand,.tools{display:flex;align-items:center;gap:22px}
+header{position:fixed;inset:0 0 auto;padding:0 var(--edge);height:70px;background:linear-gradient(#000b,transparent);z-index:5;transition:.3s}
+header.dark,header:focus-within{background:#101010}
+.logo{font:bold 32px Impact,Arial,sans-serif;letter-spacing:-2px;color:#ed0712;transform:scaleY(1.35);margin-right:22px}
+nav,#browse{font-size:14px}
+nav a:hover{color:#bbb}
+nav a:first-child{font-weight:bold}
+.tools{margin-left:auto}
+.avatar{background:#078993;width:33px;height:33px;border-radius:5px;display:grid;place-items:center}
+#browse{display:none}
+.hero{height:clamp(535px,46vw,800px);position:relative;display:flex;align-items:center;padding:36px var(--edge) 0}
+canvas{width:100%;height:100%;object-fit:cover;display:block}
+.hero canvas,.hero:after{position:absolute;inset:0;object-position:70% center}
+.hero:after{content:"";background:linear-gradient(0deg,#141414,transparent 25%),linear-gradient(90deg,#07090def,transparent 68%)}
+.copy{position:relative;z-index:1;max-width:470px;width:42vw}
+.brand{font-weight:bold;font-size:13px;letter-spacing:5px;gap:10px}
+.brand b,.mark{color:#f50917;font:bold 30px Arial;transform:scaleX(.72);text-shadow:1px 1px 3px #0007}
+h1{font:bold clamp(76px,8vw,144px)/.98 Arial;letter-spacing:-.05em;margin:12px 0 20px;width:max-content;white-space:nowrap;transform:scaleX(.67);transform-origin:left;color:#fff7e8}
+p{line-height:1.45;font-size:clamp(16px,1.3vw,22px);text-shadow:0 2px 5px black}
+.actions{gap:12px;margin-top:24px}
+.actions button{display:flex;align-items:center;justify-content:center;gap:10px;padding:12px 25px;background:white;color:black;font-size:18px;font-weight:bold;border-radius:5px}
+.actions .info{background:#646467c9;color:white}
+.actions button:hover{opacity:.8}
+section,footer{scroll-margin-top:80px}
+section{position:relative;margin-bottom:14px}
+h2{font-size:clamp(19px,1.65vw,32px);margin:0 var(--edge)}
+.row{display:flex;gap:10px;overflow:auto;padding:16px var(--edge) 22px;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding:var(--edge)}
+.card{flex:0 0 calc((91vw - 50px)/5.4);aspect-ratio:1.64;position:relative;border-radius:5px;overflow:hidden;transition:.24s;scroll-snap-align:start}
+.card canvas,.card:after{position:absolute;inset:0}
+.card:after{content:"";background:linear-gradient(transparent 32%,#000b)}
+.card:hover,.card:focus-visible{transform:scale(1.07);z-index:2}
+.card strong{position:absolute;inset:auto 3% 12%;font-size:1.68vw;text-shadow:0 2px 6px black;z-index:1;letter-spacing:-.04em}
+.card:nth-child(even) strong{font-family:Georgia; font-style:italic}
+.mark{position:absolute;left:3%;top:4%;font-size:21px}
+.rank{position:absolute;left:1%;bottom:0;font:bold 5vw/.9 Arial;color:black;-webkit-text-stroke:2px white;z-index:2}
+.rank+strong{left:28%;font-size:1.3vw}
+.progress{position:absolute;bottom:3%;left:10%;width:80%;height:4px;background:#888;z-index:1}
+.progress i{display:block;background:red;height:100%}
+.arrow{position:absolute;top:calc(50% - 12px);height:52px;width:var(--edge);font-size:40px;background:#0009;z-index:3}
+.next{right:0}
+footer{padding:36px var(--edge);color:#aaa}
+dialog{padding:0;border:none;border-radius:12px;background:#202020;color:white;width:min(92%,650px)}
+dialog::backdrop{background:#000c}
+.panel{padding:24px}
+.panel h2{margin:0 0 12px}
+.close{position:absolute;right:12px;top:12px;background:#181818;border-radius:50%;width:36px;height:36px;font-size:26px}
+input{width:100%;padding:12px;font:inherit}
+#results button{display:block;padding:10px}
+.screen{overflow:hidden;aspect-ratio:2}
+.playing canvas{animation:zoom 10s ease-in-out infinite alternate}
+@keyframes zoom{to{transform:scale(1.25)}}
+@media(max-width:1000px){
+.card{flex-basis:25vw}.card strong{font-size:2.5vw}.rank{font-size:7vw}.rank+strong{font-size:2vw}
+.copy{width:53vw}nav{gap:14px}
+}
+@media(max-width:760px){
+header{height:58px;gap:12px}.logo{font-size:23px;margin-right:6px}
+#browse{display:block}nav{display:none;position:absolute;top:58px;left:5%;background:#111f;padding:22px;flex-direction:column}
+nav.open{display:flex}.tools{gap:14px}
+.hero{height:530px;align-items:end;padding-bottom:48px}
+.hero:after{background:linear-gradient(transparent 25%,#090909ad 55%,#141414)}
+.hero canvas{object-position:81% center}
+.copy{width:100%}h1{font-size:min(15vw,80px);margin:8px 0}
+.actions button{font-size:16px;padding:10px 18px}
+.card{flex-basis:39vw}.card strong{font-size:4vw}.rank{font-size:11vw}.rank+strong{font-size:3vw}
+.arrow{display:none}.row{padding-block:12px}.mark{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
 </head>
-<body>
-	<h1>testing</h1>
+<body id="home">
+<header>
+<a class="logo" href="#home">NETFLIX</a>
+<button id="browse" aria-expanded="false" aria-controls="links">Browse ▾</button>
+<nav id="links"><a href="#home">Home</a><a href="#trending">Trending</a><a href="#movies">Movies</a><a href="#top">Top 10</a><a href="#continue">Continue Watching</a></nav>
+<div class="tools">
+<button id="search" aria-label="Search titles"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="10" cy="10" r="8"/><path d="M16 16L23 23"/></svg></button>
+<a class="avatar" href="#continue" aria-label="Continue watching"><svg width="26" height="26" fill="white"><circle cx="5" cy="9" r="1.6"/><circle cx="21" cy="9" r="1.6"/><path d="M7 16Q14 23 22 15" stroke="white" fill="none" stroke-width="2"/></svg></a>
+</div>
+</header>
+<main>
+<div class="hero">
+<canvas aria-hidden="true"></canvas>
+<div class="copy">
+<div class="brand"><b>N</b> SERIES</div>
+<h1>ECHO RIDGE</h1>
+<p>A rescue pilot follows a distress signal into the mountains. The voice on the radio is her own, calling from three days ahead.</p>
+<div class="actions"><button id="play"><svg width="22" height="24"><path d="M3 1L21 12 3 23Z"/></svg>Play</button><button class="info" id="info"><svg width="24" height="24" fill="none" stroke="white" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 7v2m0 2v6"/></svg>More Info</button></div>
+</div>
+</div>
+<div id="shelves"></div>
+</main>
+<footer>Netflix · Offline demo　 <a href="#home">Back to top ↑</a></footer>
+<dialog><div id="content"></div><button class="close" aria-label="Close">×</button></dialog>
+<script>
+const $ = s => document.querySelector(s);
+const titles = ['Echo Ridge','NEON DISTRICT','The Hollow','ORBITAL','Last Horizon','REDLINE','Winter Tide','BLACK SUN','The Crossing','After Midnight','Wild North','SOLARIS 9','Dust Valley','High Rise','The Pines','Far From Earth','Cold Summit','NIGHT SHIFT','Silent Lake','Blue Moon'];
+const colors = ['#ff8846','#fe2879','#47bdb4','#668aff','#f1b44e','#fa3424','#b5e8ff','#ff794d','#e46956','#844fff','#8caf67','#04dcec'];
+// Paint deterministic landscape prints directly into the document.
+function paint(canvas,id,wide=false){
+ const c=canvas.getContext('2d'), w=canvas.width=wide?2000:540,h=canvas.height=wide?850:330;
+ let seed=id+25;
+ const rand=()=> (seed=seed*16807%2147483647)/2147483647;
+ const color=colors[id%12], x=w*(wide ? .73:.35+rand()*.36), y=h*(wide ? .39:.36);
+ function disc(a,b,r,fill){c.fillStyle=fill;c.beginPath();c.arc(a,b,r,0,7);c.fill()}
+ function path(points,fill){c.fillStyle=fill;c.beginPath();for(const [a,b] of points)c.lineTo(a,b);c.fill()}
+ let sky=c.createLinearGradient(0,0,0,h*.72);
+ sky.addColorStop(0,'#071125');sky.addColorStop(.68,color);sky.addColorStop(1,'#ffdfad');
+ c.fillStyle=sky;c.fillRect(0,0,w,h);
+ for(let i=0;i<w/2;i++)disc(rand()*w,rand()*h*.45,rand()*1.2,'#ffffff88');
+ c.shadowBlur=60;c.shadowColor=color;
+ disc(x,y,h*(wide ? .21:.18),'#fff0bc');c.shadowBlur=0;
+ if(id%4===3)disc(x+6,y+5,h*.178,'#101127');
+ for(let i=0;i<90;i++){
+ let a=rand()*w,b=h*(.15+rand()*.38);
+ path([[a,b],[a+rand()*w*.22,b],[a+w*.05,b-rand()*h*.012]],'#ffebce25')
+ }
+ for(let layer=0;layer<5;layer++){
+ const ink=['#39264240','#35203870','#21192ea0','#121728de','#080d18'][layer];
+ let base=h*(.48+layer*.08),p=[[0,h]],noise=0;
+ for(let a=0;a<w;a+=2){
+ noise=noise*.94+(rand()-.5)*h*.017;
+ let b=base+noise+h*(.055*Math.sin(a/h*12+layer+id)+.043*Math.sin(a/h*22+layer));
+ if(wide)b-=Math.min(.25,Math.abs(a-x)/w*.75)*h;
+ p.push([a,b]);
+ }
+ p.push([w,h]);path(p,ink);
+ if(id%4===1){
+ for(let a=0;a<w;){
+ let width=12+rand()*42,b=base-rand()*150;
+ c.fillStyle=ink;c.fillRect(a,b,width,h);
+ for(let j=a+4;j<a+width-3;j+=6)for(let k=b+6;k<base;k+=9)if(rand()<.28){c.fillStyle=rand()<.5?color:'#ffd487';c.fillRect(j,k,3,4)}
+ a+=width;
+ }
+ }
+ if(id%4===2||wide){
+ for(let i=0;i<w/3;i++){
+ let a=rand()*w,b=base+rand()*h*.11,r=rand()**3*h*.25*(wide?Math.abs(a-x)/w*2:1);
+ for(let k=0;k<5;k++){let t=b-r+k*r*.16,d=r*(.04+k*.025);path([[a,t],[a-d,t+r*.4],[a+d,t+r*.4]],ink)}
+ }
+ }
+ }
+ if(id%4===0){
+ c.save();c.translate(x,h*.68);c.scale(h/800,h/800);
+ path([[-450,400],[-160,60],[-95,41],[-60,12],[0,-5],[68,7],[94,32],[126,35],[300,190],[550,400]],'#070a10');
+ disc(0,-146,15,'#100f17');
+ path([[-14,-134],[-27,-122],[-36,-65],[-29,-60],[-18,-92],[-23,-3],[-11,0],[0,-56],[13,0],[24,0],[17,-94],[29,-62],[35,-67],[26,-123],[14,-134]],'#090b13');
+ path([[-14,-135],[-25,-122],[-21,-73],[21,-73],[24,-124],[13,-135]],'#942c1a');
+ c.fillStyle='#201923';c.fillRect(-16,-126,32,46);
+ c.restore();
+ }
+ const pixels=c.getImageData(0,0,w,h);
+ for(let i=0;i<pixels.data.length;i+=4){
+ const n=(rand()-.5)*18;
+ for(let j=0;j<3;j++)pixels.data[i+j]+=n;
+ }
+ c.putImageData(pixels,0,0);
+}
+paint($('.hero canvas'),0,true);
+const rows=[
+ ['trending','Trending Now',[1,2,3,4,5,6,7,8,9,10]],
+ ['movies','Popular Movies',[12,11,14,17,8,19,13,6,4,18]],
+ ['top','Top 10 Today',[5,0,9,6,3,10,13,16,19,2]],
+ ['continue','Continue Watching',[7,18,8,1,16,15,10]]
+];
+for(const [slug,label,ids] of rows){
+ const section=document.createElement('section');
+ section.id=slug;
+ section.innerHTML='<h2>'+label+'</h2><div class="row"></div><button class="arrow prev" aria-label="Scroll left">‹</button><button class="arrow next" aria-label="Scroll right">›</button>';
+ $('#shelves').append(section);
+ const row=section.querySelector('.row');
+ for(const [i,id] of ids.entries()){
+ const button=document.createElement('button');
+ button.className='card';
+ button.innerHTML='<canvas></canvas><span class="mark" aria-hidden="true">N</span>'+
+ (slug==='top'?'<span class="rank">'+(i+1)+'</span>':'')+
+ '<strong>'+titles[id]+'</strong>'+
+ (slug==='continue'?'<span class="progress"><i style="width:'+(20+id*17%65)+'%"></i></span>':'');
+ row.append(button);
+ paint(button.firstChild,id);
+ button.onclick=()=>details(id);
+ }
+ const prev=section.querySelector('.prev'),next=section.querySelector('.next');
+ function update(){
+ prev.hidden=row.scrollLeft<2;
+ next.hidden=row.scrollLeft+row.clientWidth>=row.scrollWidth-2;
+ }
+ for(const [button,direction] of [[prev,-1],[next,1]]){
+ button.onclick=()=>row.scrollBy({left:direction*row.clientWidth*.78,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+ }
+ row.onscroll=update;
+ new ResizeObserver(update).observe(row);
+ update();
+}
+const dialog=$('dialog'),content=$('#content');
+const stories=[
+ $('.copy p').textContent,
+ 'A bike courier has until sunrise to deliver a message to a district erased from every map.',
+ 'Two sisters return to the woods where their father vanished and find his cabin still warm.',
+ 'A stranded crew discovers a second ship orbiting a dying star. It carries their names.',
+ 'A desert guide leads the last train of refugees toward a city beyond the dunes.',
+ 'An underground racer gets one final chance to clear her brother’s name.',
+ 'A fishing village wakes to a frozen sea and a trail of footprints leading offshore.',
+ 'During a solar eclipse, a physicist watches the stars disappear one by one.',
+ 'Two strangers race across the border with a suitcase neither can open.',
+ 'A radio host takes a call from a listener trapped in a building demolished years ago.',
+ 'A young ranger tracks a missing wolf through the first snowfall of the season.',
+ 'A mechanic aboard a solar station finds a hidden room behind the engines.',
+ 'An outlaw returns to the valley to settle a debt with the town she left behind.',
+ 'A power outage strands seven strangers on the top floor of a luxury tower.',
+ 'At a remote summer camp, a counselor finds a map carved into the oldest tree.',
+ 'A botanist on a distant planet grows a flower that only blooms on Earth.',
+ 'A mountaineer and her rival must work together when a storm cuts off their descent.',
+ 'A night nurse sees the same stranger arrive at the hospital every evening.',
+ 'A diver finds a submerged village beneath a lake that never appears on maps.',
+ 'An astronomer picks up a strange transmission from the far side of the moon.'
+];
+function details(id,playing=false){
+ content.innerHTML='<div class="screen '+(playing?'playing':'')+'"><canvas></canvas></div><div class="panel"><h2>'+titles[id]+'</h2><p>'+(playing?'Silent preview · ':'')+stories[id]+'</p><div class="actions"><button>'+(playing?'Back to details':'▶ Play preview')+'</button></div></div>';
+ paint(content.querySelector('canvas'),id,!id);
+ content.querySelector('button').onclick=()=>details(id,!playing);
+ if(!dialog.open)dialog.showModal();
+ content.querySelector('button').focus();
+}
+$('.close').onclick=()=>dialog.close();
+dialog.onclose=()=>content.replaceChildren();
+$('#play').onclick=()=>details(0,true);
+$('#info').onclick=()=>details(0);
+$('#search').onclick=()=>{
+ content.innerHTML='<div class="panel"><h2>Search</h2><p><input type="search" aria-label="Search titles" placeholder="Find a title"></p><div id="results"></div></div>';
+ const input=$('input'),results=$('#results');
+ input.oninput=()=>{
+ results.replaceChildren();
+ titles.forEach((title,id)=>{
+ if(!title.toLowerCase().includes(input.value.trim().toLowerCase()))return;
+ const button=document.createElement('button');
+ button.textContent=title;
+ button.onclick=()=>details(id);
+ results.append(button);
+ });
+ if(!results.children.length)results.textContent='No titles found.';
+ };
+ input.oninput();
+ dialog.showModal();
+};
+const menu=$('#browse');
+function toggleMenu(open){
+ $('nav').classList.toggle('open',open);
+ menu.setAttribute('aria-expanded',open);
+}
+menu.onclick=()=>toggleMenu(menu.getAttribute('aria-expanded')!=='true');
+document.addEventListener('click',e=>{if(!menu.contains(e.target))toggleMenu(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleMenu(false)});
+window.onscroll=()=>$('header').classList.toggle('dark',scrollY>25);
+window.onscroll();
+</script>
 </body>
 </html>
